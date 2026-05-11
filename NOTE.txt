@@ -1,0 +1,169 @@
+What are Java Streams?
+Data processing is an essential part of any programming language.
+While Java has always had control flow structures like if, else, switch, and
+other loops, these approaches are imperative.
+Imperative code is explicit about how an application executes steps and in
+what order they should be done.
+The imperative code style can also end up being more verbose and mask
+the developer’s intent.
+Streams aim to solve some of these issues with a new approach to data processing
+that opens up opportunities for parallel processing.
+
+According to Oracle’s documentation, a Stream<> is a sequence of elements
+supporting sequential and parallel aggregate operations.
+In other words, when working with a data set, you can apply set-based methods
+to transform the collection into a new final result.
+Streams are a declarative approach to data processing, focusing on clear
+intent communicated through a chain of method calls.
+
+Let’s look at a typical example of finding all the even values in a
+List<Integer>
+
+var numbers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+var evenNumbers = new ArrayList<Integer>();
+
+for (Integer number : numbers) {
+    if (number % 2 == 0) {
+        evenNumbers.add(number);
+    }
+}
+
+The code sample uses control flow structures with for and if statements.
+There’s nothing wrong with this approach, but we can do better with streams.
+Let’s see what that looks like.
+
+var numbers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+var evenNumbers = numbers.stream()
+        .filter(number -> number % 2 == 0)
+        .toList();
+
+We’ve reduced the implementation from six lines to just one (ignoring formatting).
+In this example, we use the filter method to apply a predicate condition
+(a statement that results in a boolean) to determine when an item in the
+collection matches our evenness criteria.
+
+Another element you don’t see in a stream statement is any looping operation.
+The iteration is an implementation detail; thus, steps in the stream may be
+processed sequentially or in parallel if you invoke the parallel or
+parallelStream methods.
+Since this post is aimed at beginners, we won’t dive into parallelization,
+but be aware that these options exist.
+
+If we’re honest with ourselves, we typically just want the correct result to be
+right no matter how we get it.
+You can think of stream statements as setting up a pipeline, where each step
+represents the individual tasks to be performed.
+That’s why they’re called streams.
+
+Now that you understand what streams are, let’s review some sample exercises to
+see how you may use stream statements to simplify everyday data processing tasks.
+But first, let’s take a quick detour and look at the Optional type, as it’s a
+critical part of the Stream API.
+
+Java’s Optional type
+The declarative style of streams can create uncertainty with results.
+Let’s look at another example stream that executes to no result, and everything
+will become clear.
+
+var names = Arrays.asList("Maarten", "Marit", "Mala");
+var khalid = names.stream()
+        .filter(n -> n.equals("Khalid"))
+        .findFirst();
+
+While the stream statement is valid and will execute, we’re not guaranteed a
+result from our statement.
+In cases where a single object or null would be returned, an Optional<> is
+returned instead. What is this type, and why is it important?
+
+The Oracle documentation describes Optional<> as a container object that may
+or may not contain a non-null value.
+Helper methods such as isPresent and isEmpty help determine if and when a value
+exists, with both returning true or false for their respective question.
+You can also use the get method to return an instance’s non-null value, but you
+risk triggering a NoSuchElementException if the preceding checks are not used.
+You may also use the orElse method as a more straightforward approach to
+retrieving the non-null value or a default instance.
+Let’s see these methods in action.
+
+Optional<String> name = Optional.empty();
+name.isEmpty(); // true
+name.isPresent(); // false
+name.orElse("Khalid"); // "Khalid"
+name.get(); // ? Boom!
+
+The Optional type allows Java to execute your declarative stream statements,
+knowing it can give you a result, even though there could be no result at all,
+which brings us to the lesson of this section.
+In imperatively written code, we use if statements to be defensive and avoid
+app-breaking exceptions.
+With streams, you can use the Optional type to be as defensive as before but
+with a declarative approach and a fabulous set of helper methods.
+Bugs are nasty, and you can never be too careful.
+
+Let’s get to the samples now.
+
+Simple examples of Java Streams
+To get started, we’ll need a data model for our streams.
+Let’s keep it simple with a Fruit collection that contains a name,
+category, and price.
+The starting code will give us a few ways to query and transform the data
+set using streams.
+
+static List<Fruit> fruits = Arrays.asList(
+        new Fruit("Avocado", FruitCategory.NonSweet, 10.0),
+        new Fruit("Cucumbers", FruitCategory.NonSweet, 1.0),
+        new Fruit("Apple", FruitCategory.SubAcid, 2.0),
+        new Fruit("Mango", FruitCategory.SubAcid, 5.0),
+        new Fruit("Peach", FruitCategory.SubAcid, 7.0),
+        new Fruit("Banana", FruitCategory.Sweet, 2.0),
+        new Fruit("Fig", FruitCategory.Sweet, 8.0),
+        new Fruit("Papaya", FruitCategory.Sweet, 12.0),
+        new Fruit("Grapefruit", FruitCategory.Acid, 7.0),
+        new Fruit("Kiwi", FruitCategory.Acid, 12.0),
+        new Fruit("Pineapple", FruitCategory.Acid, 14.0),
+        new Fruit("Tomato", FruitCategory.Nightshades, 1.0),
+        new Fruit("Eggplant", FruitCategory.Nightshades, 2.0),
+        new Fruit("Habanero", FruitCategory.Nightshades, 1.0),
+        new Fruit("Jalapeno", FruitCategory.Nightshades, 1.0)
+);
+record Fruit(String name, FruitCategory category, double price) {
+}
+enum FruitCategory {
+    NonSweet,
+    SubAcid,
+    Sweet,
+    Acid,
+    Nightshades
+}
+
+Let’s start with straightforward mapping queries.
+A map is a step in a pipeline that may transform our initial data into
+something entirely different.
+Let’s look at a few map examples based on our Fruit collection.
+
+Our first statement is to get only the names of our fruits from the existing
+collection.
+We use a method reference to Fruit::name to reduce the complexity of our
+statement, which is logically equivalent to the lambda expression of
+fruit -> fruit.name().
+
+var onlyNames = fruits.stream()
+        .map(Fruit::name)
+        .toList();
+Now, let’s retrieve only the prices of our fruits.
+
+var onlyPrices = fruits.stream()
+        .map(Fruit::price)
+        .toList();
+What if we wanted to apply a 20% discount to all the prices?
+
+var discountedFruits = fruits.stream()
+        .map(f -> new Fruit(f.name, f.category, f.price * 0.8))
+        .toList();
+
+
+In this case, we don’t want to mutate the original instances, but we want
+a new collection at discounted prices.
+This technique is typically referred to as “projection” and can represent
+the process of transforming existing types into different instances of the
+same type or some other type.
