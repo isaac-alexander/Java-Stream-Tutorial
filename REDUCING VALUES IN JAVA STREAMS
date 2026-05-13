@@ -1,0 +1,52 @@
+Reducing values in Java Streams
+
+You may have heard the phrase “map/reduce” used in the development industry,
+and in general, it’s the combination of those two actions to produce a singular
+result.
+These results use aggregating functions such as average, sum, count, min, and max.
+These values typically produce metadata about the collection as a whole and
+can help summarize the total state of a collection.
+
+The count method is the most common reduction people will use, likely without
+realizing it.
+If a stream is created from a collection, the count will just return
+the collection size.
+However, it will be more useful if you have intermediate operations, like filter.
+In most cases, you’ll want to use a known collection type’s size method, and
+count can be helpful when trying to understand the makeup of a collection.
+In the case of our dataset, we may want to find out how many acidic fruits we
+offer in a given collection.
+
+var acidicTotalCount = fruits.stream()
+        .filter(f -> f.category == FruitCategory.Acid)
+        .count();
+
+A typical reduction would be to try and find the dataset’s average.
+Looking at the Fruit collection, we can ask “What is the average price of our
+inventory?” Here, we’ll need to get all available price values and divide
+them by the total number of items.
+Streams have a helpful average method that can take care of the math for us.
+
+var averagePrice = fruits.stream()
+        .mapToDouble(Fruit::price)
+        .average();
+
+
+Similar to average, the sum method helps calculate the total based on a
+particular field.
+
+var sum = fruits.stream()
+    .mapToDouble(Fruit::price)
+    .sum();
+
+The min and max methods can also be used to find the lowest and highest values,
+respectively.
+
+var min = fruits.stream()
+    .mapToDouble(Fruit::price)
+    .min();
+
+var max = fruits.stream()
+    .mapToDouble(Fruit::price)
+    .max();
+

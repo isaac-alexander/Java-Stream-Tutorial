@@ -1,0 +1,17 @@
+The sorted method allows you to use a Comparator to reorder elements by values.
+
+Let’s reorder our Fruit collection from highest to lowest prices.
+A comparison operates on the values 1, 0, and -1, which are used to reorder the
+collection.
+You’ll need the following imports in your Java file to use Java’s built-in
+Comparator implementations.
+
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.reverseOrder;
+
+This will allow you to use the static methods of comparing and reverseOrder,
+which you can apply to order the values from highest to lowest.
+
+var highestToLowest = fruits.stream()
+        .sorted(comparing(Fruit::price, reverseOrder()))
+        .toList();

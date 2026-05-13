@@ -167,3 +167,59 @@ a new collection at discounted prices.
 This technique is typically referred to as “projection” and can represent
 the process of transforming existing types into different instances of the
 same type or some other type.
+
+The SKIP, LIMIT, and SORTED methods
+
+Data doesn’t always come in the order we want, but streams help us restructure
+collections based on their values. If you’ve ever had to write imperative code
+to order elements in a collection, you’ll likely rejoice at these alternatives.
+
+The first method we’ll look at is skip, which allows you to iterate past a
+specified number of elements.
+
+SKIP METHOD
+
+var skipFive = fruits.stream().skip(5).toList();
+
+LIMIT METHOD
+
+The limit method allows you to retrieve a set number of elements.
+
+var onlyFive = fruits.stream().limit(5).toList();
+
+
+SORTED METHOD
+
+The sorted method allows you to use a Comparator to reorder elements by values.
+Let’s reorder our Fruit collection from highest to lowest prices.
+A comparison operates on the values 1, 0, and -1, which are used to reorder
+the collection.
+You’ll need the following imports in your Java file to use Java’s built-in
+Comparator implementations.
+
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.reverseOrder;
+
+This will allow you to use the static methods of comparing and reverseOrder,
+which you can apply to order the values from highest to lowest.
+
+var highestToLowest = fruits.stream()
+        .sorted(comparing(Fruit::price, reverseOrder()))
+        .toList();
+
+These methods can be combined to page through any collection and are especially
+useful in large datasets.
+
+int pageSize = 5;
+int currentPage = 1;
+var highestToLowest = fruits.stream()
+    .sorted(comparing(Fruit::price, reverseOrder()))
+        .skip((currentPage - 1) * pageSize)
+        .limit(pageSize)
+        .toList();
+
+
+As you can see, the strength of streams comes from chaining these methods
+together to produce a concise declarative pipeline that is easy to read,
+understand, and maintain.
+

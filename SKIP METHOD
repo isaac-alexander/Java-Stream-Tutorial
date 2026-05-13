@@ -1,0 +1,4 @@
+The first method we’ll look at is skip, which allows you to iterate past a
+specified number of elements.
+
+var skipFive = fruits.stream().skip(5).toList();

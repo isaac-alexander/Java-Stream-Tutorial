@@ -1,0 +1,31 @@
+Whether streams are short or complex, you’ll eventually want to execute the
+pipeline and possibly return a result.
+
+When dealing with streams, you’ll have a choice of methods known as terminal
+operations.
+These methods include toList, toArray, and forEach, to name but a few.
+When invoked, these methods execute the stream up to the point of the call,
+and any additional stream operations must be appended to a new stream.
+
+List<Double> priceList = fruits.stream()
+        .map(Fruit::price)
+        .toList(); // terminate stream
+// a new stream from List<Double>
+double total = priceList.stream()
+        .mapToDouble(Double::valueOf)
+        .sum(); // terminate new stream
+
+
+Terminating streams might be necessary in some circumstances, as a stream
+may only be operated upon and is closed after the initial termination.
+This mistake could lead to an IllegalStateException.
+In the following example, you’ll see an example of calling toList multiple times
+on the same stream.
+
+var stream = fruits.stream()
+        .map(Fruit::name);
+var one = stream.toList();
+var two = stream.toList(); // Error: IllegalStateException
+
+
+

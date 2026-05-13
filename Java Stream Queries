@@ -1,0 +1,28 @@
+Java Stream Queries
+
+When dealing with a collection, in our case, a collection of Fruit instances,
+we may want to find specific instances or know if any elements match particular
+criteria.
+Streams support multiple find methods such as findFirst, findAny, and match
+methods of anyMatch, allMatch, and noneMatch.
+These methods also offer some efficiency as they short circuit and return a
+result.
+
+Let’s say we need to find the first fruit priced over 10.0 in the Acid category.
+
+var expensiveAcid = fruits.stream()
+        .filter(f -> f.price > 10.0 && f.category == FruitCategory.Acid)
+        .findFirst();
+
+We can use the method anyMatch to determine if any elements exist that match a
+predicate, with a boolean informing us of the result.
+
+var hasExpensiveAcid = fruits.stream()
+        .anyMatch(f -> f.price > 10.0 && f.category == FruitCategory.Acid);
+
+You may use the methods of allMatch to see if all elements match a particular
+criteria.
+
+var nothingIsFree = fruits.stream()
+        .allMatch(f -> f.price > 0.0);
+
